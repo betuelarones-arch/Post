@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorar Publicaciones - SocialSpace</title>
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilos Base */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Contenedor del Canvas Three.js */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Navegación Glassmorphism */
+    nav {
+      background: rgba(15, 23, 42, 0.6) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: none;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-logo {
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-btn {
+      background-color: transparent !important;
+      color: #cbd5e1 !important;
+      box-shadow: none !important;
+      text-transform: none;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      color: #ffffff !important;
+    }
+
+    /* Botones Principales */
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+      color: white !important;
+      border-radius: 8px;
+      text-transform: none;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+    }
+    .btn-floating.btn-primary {
+      height: 56px;
+      width: 56px;
+      border-radius: 50%;
+      justify-content: center;
+    }
+
+    /* Header de la página */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 40px 0;
+      opacity: 0; /* Para animación */
+    }
+    .page-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    /* ---------------------------------------------------
+       SOLUCIÓN GRID: Flexbox estricto para evitar deformación
+       --------------------------------------------------- */
+    .flex-grid {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .flex-grid > .col {
+      display: flex; /* Permite que la tarjeta ocupe el 100% de la altura de la fila */
+      padding-bottom: 24px;
+    }
+
+    /* Tarjetas de Posts (Glassmorphism) */
+    .glass-card {
+      width: 100%; /* Toma el ancho de la columna */
+      background: rgba(30, 41, 59, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0; /* Removido, ahora padding-bottom en la columna lo maneja */
+      opacity: 0; 
+      overflow: hidden;
+    }
+    .glass-card:hover {
+      transform: translateY(-8px);
+      background: rgba(30, 41, 59, 0.6);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(99, 102, 241, 0.1);
+    }
+    
+    .card-image img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover; /* Garantiza que las imágenes no estiren la tarjeta */
+      display: block;
+      border-radius: 16px 16px 0 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .card-content {
+      padding: 24px !important;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Límite de líneas para evitar que un título largo deforme la tarjeta */
+    .card-title {
+      font-weight: 700 !important;
+      color: #ffffff !important;
+      font-size: 1.4rem !important;
+      line-height: 1.4 !important;
+      margin-bottom: 12px !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2; /* Máximo 2 líneas */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-text {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3; /* Máximo 3 líneas */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: auto; /* Empuja los hashtags hacia abajo */
+    }
+
+    /* Contenedor de Chips para evitar saltos de línea infinitos */
+    .hashtags-wrapper {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      height: 30px; /* Límite estricto de altura (1 fila) */
+      overflow: hidden;
+    }
+    .chip-custom {
+      background-color: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 0;
+      height: 28px;
+      line-height: 26px;
+    }
+
+    /* Acciones de la tarjeta */
+    .card-action {
+      background-color: transparent !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 16px 24px !important;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0 0 16px 16px;
+      margin-top: auto; /* Mantiene el pie de la tarjeta pegado abajo */
+    }
+    .meta-author {
+      font-weight: 500;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    .meta-text {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+    .actions-group {
+      display: flex;
+      gap: 12px;
+    }
+    .action-icon {
+      color: #94a3b8;
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .action-icon:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.05);
+    }
+    .action-icon:hover.edit-icon { color: #60a5fa; }
+    .action-icon:hover.delete-icon { color: #f87171; }
+
+    /* Estado Vacío */
+    .empty-state {
+      padding: 80px 24px;
+      border-radius: 20px;
+      background: rgba(30, 41, 59, 0.3);
+      backdrop-filter: blur(12px);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      margin-top: 48px;
+      opacity: 0;
+    }
+    .empty-icon {
+      font-size: 64px;
+      color: #64748b;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <nav class="nav-animate">
+    <div class="nav-wrapper container">
+      <a href="/" class="btn waves-effect nav-btn left" style="margin-top: 14px;">
+        <i class="material-icons left">arrow_back</i> Inicio
+      </a>
+      <a href="/posts" class="brand-logo center">SocialSpace</a>
+      <ul class="right hide-on-med-and-down">
+        <li>
+          <a href="/posts/create" class="btn waves-effect btn-primary" style="margin-top: 14px;">
+            <i class="material-icons left">add</i> Nuevo Post
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="flex-grow: 1; padding-bottom: 80px;">
+    
+    <div class="page-header header-animate">
+      <h1 class="page-title">Explorar Feed</h1>
+      <span style="color: #94a3b8; font-size: 1.1rem;">Últimas novedades</span>
+    </div>
+
+    <div class="row flex-grid">
+      <% if (posts && posts.length > 0) { %>
+        <% posts.forEach(post => { %>
+          <div class="col s12 m6 l4">
+            <div class="glass-card card-animate" id="post-<%= post._id %>">
+              
+              <a href="/posts/<%= post._id %>" style="text-decoration: none; color: inherit; flex-grow: 1; display: flex; flex-direction: column;">
+                <% if (post.imageUrl) { %>
+                  <div class="card-image">
+                    <img src="<%= post.imageUrl %>" alt="<%= post.title %>">
+                  </div>
+                <% } %>
+                
+                <div class="card-content">
+                  <div class="card-title"><%= post.title %></div>
+                  <p class="card-text"><%= post.content %></p>
+                  
+                  <% if (post.hashtags && post.hashtags.length > 0) { %>
+                    <div class="hashtags-wrapper">
+                      <% post.hashtags.forEach(hashtag => { %>
+                        <span class="chip chip-custom">#<%= hashtag %></span>
+                      <% }); %>
+                    </div>
+                  <% } %>
+                </div>
+              </a>
+
+              <div class="card-action">
+                <div>
+                  <div class="meta-author">
+                    <i class="material-icons" style="font-size: 18px; color: #a78bfa;">account_circle</i>
+                    <%= post.user ? post.user.name : 'Anónimo' %>
+                  </div>
+                  <div class="meta-text">
+                    <%= new Date(post.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                  </div>
+                </div>
+                <div class="actions-group">
+                  <a href="/posts/<%= post._id %>/edit" class="action-icon edit-icon" title="Editar">
+                    <i class="material-icons">edit</i>
+                  </a>
+                  <div onclick="deletePost('<%= post._id %>')" class="action-icon delete-icon" title="Eliminar">
+                    <i class="material-icons">delete_outline</i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <div class="col s12 m10 offset-m1 l8 offset-l2" style="display: block;">
+          <div class="empty-state card-animate center-align">
+            <i class="material-icons empty-icon">auto_awesome</i>
+            <h5 style="color: #f8fafc; font-weight: 700; font-size: 1.8rem;">El espacio está vacío</h5>
+            <p style="color: #94a3b8; font-size: 1.1rem; margin-bottom: 32px;">Sé el primero en compartir tus ideas con el mundo.</p>
+            <a href="/posts/create" class="btn btn-primary btn-large waves-effect waves-light" style="height: 48px;">
+              <i class="material-icons left">edit_note</i> Escribir publicación
+            </a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="fixed-action-btn hide-on-large-only nav-animate">
+    <a href="/posts/create" class="btn-floating btn-large btn-primary waves-effect waves-light">
+      <i class="large material-icons">add</i>
+    </a>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+  <script>
+    // 1. FONDO 3D
+    const initThreeJS = () => {
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 5;
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(renderer.domElement);
+
+      const particlesGeometry = new THREE.BufferGeometry();
+      const particlesCount = 1000;
+      const posArray = new Float32Array(particlesCount * 3);
+      
+      for(let i = 0; i < particlesCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 20;
+      }
+      
+      particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      
+      const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.015,
+        color: 0x8b5cf6,
+        transparent: true,
+        opacity: 0.5,
+        blending: THREE.AdditiveBlending
+      });
+      
+      const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+      scene.add(particlesMesh);
+
+      let mouseX = 0, mouseY = 0;
+      let targetX = 0, targetY = 0;
+
+      document.addEventListener('mousemove', (event) => {
+        mouseX = (event.clientX - window.innerWidth / 2);
+        mouseY = (event.clientY - window.innerHeight / 2);
+      });
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        targetX = mouseX * 0.001;
+        targetY = mouseY * 0.001;
+
+        particlesMesh.rotation.y += 0.0005;
+        particlesMesh.rotation.x += 0.0002;
+        particlesMesh.rotation.y += 0.02 * (targetX - particlesMesh.rotation.y);
+        particlesMesh.rotation.x += 0.02 * (targetY - particlesMesh.rotation.x);
+
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    };
+
+    // 2. ANIMACIONES DE ENTRADA
+    const initAnimeJS = () => {
+      const tl = anime.timeline({ easing: 'easeOutExpo' });
+
+      tl.add({
+        targets: '.nav-animate',
+        translateY: [-50, 0],
+        opacity: [0, 1],
+        duration: 800
+      })
+      .add({
+        targets: '.header-animate',
+        translateX: [-30, 0],
+        opacity: [0, 1],
+        duration: 800
+      }, '-=400')
+      .add({
+        targets: '.card-animate',
+        translateY: [40, 0],
+        opacity: [0, 1],
+        duration: 1000,
+        delay: anime.stagger(100)
+      }, '-=600');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initThreeJS();
+      initAnimeJS();
+    });
+
+    // 3. ELIMINACIÓN CON ANIMACIÓN
+    function deletePost(postId) {
+      if (confirm('¿Eliminar esta publicación de forma permanente?')) {
+        const cardElement = document.getElementById(`post-${postId}`);
+        
+        anime({
+          targets: cardElement,
+          scale: 0.8,
+          opacity: 0,
+          duration: 400,
+          easing: 'easeInQuad',
+          complete: () => {
+            fetch(`/posts/${postId}`, {
+              method: 'DELETE',
+              headers: { 
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            })
+            .then(response => response.json())
+            .then(data => {
+              if (data.message) {
+                location.reload();
+              } else {
+                alert('Error: ' + data.error);
+                anime({ targets: cardElement, scale: 1, opacity: 1, duration: 300 });
+              }
+            })
+            .catch(error => {
+              alert('Error de conexión.');
+              anime({ targets: cardElement, scale: 1, opacity: 1, duration: 300 });
+            });
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

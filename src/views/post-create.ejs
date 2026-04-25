@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Publicación - SocialSpace</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #334155;
+    }
+    nav {
+      background-color: #1e293b !important;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    .brand-logo {
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+    .nav-btn {
+      background-color: transparent !important;
+      color: #cbd5e1 !important;
+      box-shadow: none !important;
+      text-transform: none;
+      font-weight: 500;
+    }
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      color: #ffffff !important;
+    }
+    .card {
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      margin-top: 16px;
+    }
+    .card-content {
+      padding: 40px !important;
+    }
+    .page-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 48px;
+      margin-bottom: 24px;
+      font-size: 2rem;
+    }
+    .input-field input[type=text]:focus,
+    .input-field input[type=url]:focus,
+    .input-field textarea.materialize-textarea:focus {
+      border-bottom: 1px solid #4f46e5 !important;
+      box-shadow: 0 1px 0 0 #4f46e5 !important;
+    }
+    .input-field input[type=text]:focus + label,
+    .input-field input[type=url]:focus + label,
+    .input-field textarea.materialize-textarea:focus + label {
+      color: #4f46e5 !important;
+    }
+    .input-field .prefix.active {
+      color: #4f46e5 !important;
+    }
+    .dropdown-content li > a, .dropdown-content li > span {
+      color: #4f46e5;
+    }
+    .select-wrapper input.select-dropdown:focus {
+      border-bottom: 1px solid #4f46e5;
+    }
+    .card-action {
+      background-color: #ffffff !important;
+      border-top: 1px solid #e2e8f0 !important;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      padding: 24px 40px !important;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .btn-custom {
+      border-radius: 6px;
+      text-transform: none;
+      font-weight: 500;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 20px;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background-color: #4f46e5 !important;
+      color: white !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .btn-primary:hover {
+      background-color: #4338ca !important;
+    }
+    .btn-outline {
+      background-color: #ffffff !important;
+      color: #475569 !important;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    .help-text {
+      color: #94a3b8 !important;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-wrapper container">
+      <ul class="left hide-on-med-and-down">
+        <li>
+          <a href="/posts" class="btn waves-effect nav-btn" style="margin-top: 14px;">
+            <i class="material-icons left">arrow_back</i> Cancelar
+          </a>
+        </li>
+      </ul>
+      <a href="/posts" class="brand-logo center">SocialSpace</a>
+    </div>
+  </nav>
+
+  <div class="container" style="margin-bottom: 64px;">
+    <h1 class="center-align page-title">Crear Nuevo Post</h1>
+
+    <div class="row">
+      <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <div class="card">
+          <form action="/posts" method="POST">
+            <div class="card-content">
+              
+              <div class="input-field">
+                <i class="material-icons prefix">title</i>
+                <input id="title" type="text" name="title" required minlength="5" maxlength="30">
+                <label for="title">Título de la publicación</label>
+              </div>
+
+              <div class="input-field" style="margin-top: 32px;">
+                <i class="material-icons prefix">description</i>
+                <textarea id="content" name="content" class="materialize-textarea" required minlength="10"></textarea>
+                <label for="content">Contenido</label>
+              </div>
+
+              <div class="input-field" style="margin-top: 32px;">
+                <i class="material-icons prefix">tag</i>
+                <input id="hashtags" type="text" name="hashtags">
+                <label for="hashtags">Hashtags</label>
+                <span class="help-text" style="margin-left: 45px;">Separados por comas (ejemplo: tecnologia, desarrollo, web)</span>
+              </div>
+
+              <div class="input-field" style="margin-top: 32px;">
+                <i class="material-icons prefix">image</i>
+                <input id="imageUrl" type="url" name="imageUrl">
+                <label for="imageUrl">URL de la imagen (opcional)</label>
+              </div>
+
+              <div class="input-field" style="margin-top: 32px; margin-bottom: 16px;">
+                <i class="material-icons prefix">person</i>
+                <select id="userId" name="userId" required>
+                  <option value="" disabled selected>Selecciona un autor</option>
+                  <% users.forEach(user => { %>
+                    <option value="<%= user._id %>"><%= user.name %> <%= user.lastName %></option>
+                  <% }); %>
+                </select>
+                <label>Usuario</label>
+              </div>
+
+            </div>
+
+            <div class="card-action">
+              <button type="submit" class="btn-custom btn-primary waves-effect waves-light">
+                <i class="material-icons left" style="margin-right: 8px;">publish</i>
+                Publicar
+              </button>
+              <a href="/posts" class="btn-custom btn-outline waves-effect">
+                Descartar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var elems = document.querySelectorAll('select');
+      M.FormSelect.init(elems);
+    });
+  </script>
+</body>
+</html>

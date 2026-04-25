@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio - SocialSpace</title>
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilos Base */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden; /* Evita scroll por el canvas */
+    }
+
+    /* Contenedor del Canvas Three.js */
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: auto; /* Permite interactuar con el fondo */
+    }
+
+    /* Viñeta para oscurecer los bordes y enfocar el centro */
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, transparent 0%, #0b0f19 120%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Contenedor Principal (Glassmorphism) */
+    .hero-wrapper {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      max-width: 700px;
+      padding: 60px 40px;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(99, 102, 241, 0.1);
+      opacity: 0; /* Para Anime.js */
+      transform: scale(0.95); /* Para Anime.js */
+    }
+
+    .hero-icon {
+      font-size: 72px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 15px rgba(167, 139, 250, 0.4));
+    }
+
+    .hero-title {
+      font-weight: 900;
+      font-size: 4rem;
+      margin: 0 0 20px 0;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 48px;
+      font-weight: 400;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Botón Premium */
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+      color: white !important;
+      border-radius: 12px;
+      text-transform: none;
+      font-weight: 600;
+      font-size: 1.15rem;
+      height: 60px;
+      padding: 0 40px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 20px 35px -5px rgba(79, 70, 229, 0.6), 0 0 20px rgba(124, 58, 237, 0.4);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-primary i {
+      margin-right: 12px;
+      font-size: 1.5rem;
+    }
+
+    /* Elementos animables */
+    .anim-item {
+      opacity: 0;
+    }
+
+    /* Responsividad */
+    @media only screen and (max-width: 600px) {
+      .hero-wrapper {
+        padding: 40px 24px;
+        margin: 0 20px;
+      }
+      .hero-title { font-size: 2.8rem; }
+      .hero-subtitle { font-size: 1.1rem; }
+      .btn-primary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div class="vignette"></div>
+
+  <div class="hero-wrapper">
+    <i class="material-icons hero-icon anim-item">public</i>
+    <h1 class="hero-title anim-item">Bienvenido a<br>SocialSpace</h1>
+    <p class="hero-subtitle anim-item">Conéctate, comparte y explora ideas en un entorno digital diseñado para el futuro de la colaboración.</p>
+    
+    <div class="anim-item">
+      <a href="/posts/" class="btn-primary waves-effect waves-light">
+        <i class="material-icons">explore</i> Explorar el Feed
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+  <script>
+    // 1. CONFIGURACIÓN DE THREE.JS (Esfera de partículas interactiva)
+    const initThreeJS = () => {
+      const container = document.getElementById('canvas-container');
+      
+      const scene = new THREE.Scene();
+      // Neblina suave para difuminar los puntos lejanos
+      scene.fog = new THREE.FogExp2(0x0b0f19, 0.05);
+
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 25;
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Optimización
+      container.appendChild(renderer.domElement);
+
+      // Crear una geometría esférica usando vértices (puntos)
+      const geometry = new THREE.IcosahedronGeometry(14, 4); // Forma esférica compleja
+      
+      // Material de las partículas
+      const material = new THREE.PointsMaterial({
+        size: 0.15,
+        color: 0x818cf8, // Azul índigo claro
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending
+      });
+      
+      const sphere = new THREE.Points(geometry, material);
+      scene.add(sphere);
+
+      // Interacción con el ratón
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetX = 0;
+      let targetY = 0;
+
+      const windowHalfX = window.innerWidth / 2;
+      const windowHalfY = window.innerHeight / 2;
+
+      document.addEventListener('mousemove', (event) => {
+        mouseX = (event.clientX - windowHalfX);
+        mouseY = (event.clientY - windowHalfY);
+      });
+
+      // Bucle de animación
+      const clock = new THREE.Clock();
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        const elapsedTime = clock.getElapsedTime();
+
+        // Rotación base continua
+        sphere.rotation.y = elapsedTime * 0.1;
+        sphere.rotation.z = elapsedTime * 0.05;
+
+        // Efecto parallax con el ratón
+        targetX = mouseX * 0.001;
+        targetY = mouseY * 0.001;
+        
+        sphere.rotation.y += 0.05 * (targetX - sphere.rotation.y);
+        sphere.rotation.x += 0.05 * (targetY - sphere.rotation.x);
+
+        // Ligero efecto de respiración
+        const scale = 1 + Math.sin(elapsedTime * 2) * 0.02;
+        sphere.scale.set(scale, scale, scale);
+
+        renderer.render(scene, camera);
+      };
+
+      animate();
+
+      // Responsividad del canvas
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    };
+
+    // 2. CONFIGURACIÓN DE ANIME.JS (Animaciones de entrada)
+    const initAnimeJS = () => {
+      const tl = anime.timeline({
+        easing: 'easeOutExpo'
+      });
+
+      // Animación del contenedor principal (Fade in + Scale up)
+      tl.add({
+        targets: '.hero-wrapper',
+        opacity: [0, 1],
+        scale: [0.9, 1],
+        duration: 1500
+      })
+      // Animación escalonada (stagger) de los elementos internos
+      .add({
+        targets: '.anim-item',
+        translateY: [40, 0],
+        opacity: [0, 1],
+        duration: 1000,
+        delay: anime.stagger(150) 
+      }, '-=1000'); 
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initThreeJS();
+      initAnimeJS();
+    });
+  </script>
+</body>
+</html>

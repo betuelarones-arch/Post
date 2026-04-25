@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= post.title %> - SocialSpace</title>
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilos Generales y Reset */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19; /* Fondo oscuro elegante */
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor del Canvas de Three.js */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none; /* Para no interferir con los clics */
+    }
+
+    /* Navegación Glassmorphism */
+    nav {
+      background: rgba(15, 23, 42, 0.6) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: none;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-logo {
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-btn {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      color: #cbd5e1 !important;
+      box-shadow: none !important;
+      text-transform: none;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15) !important;
+      color: #ffffff !important;
+      transform: translateY(-2px);
+    }
+
+    /* Tarjeta Principal Glassmorphism */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.4);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      margin-top: 40px;
+      overflow: hidden;
+      opacity: 0; /* Para la animación inicial */
+    }
+
+    .card-image img {
+      width: 100%;
+      max-height: 500px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-content {
+      padding: 48px !important;
+    }
+
+    .card-title {
+      font-weight: 800 !important;
+      color: #ffffff !important;
+      font-size: 2.8rem !important;
+      line-height: 1.2 !important;
+      margin-bottom: 24px !important;
+      letter-spacing: -0.02em;
+    }
+
+    .post-content {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: #cbd5e1;
+      margin-bottom: 40px;
+    }
+
+    /* Hashtags */
+    .chip-custom {
+      background-color: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0 12px;
+      height: 32px;
+      line-height: 30px;
+      transition: all 0.3s ease;
+    }
+    .chip-custom:hover {
+      background-color: rgba(99, 102, 241, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* Sección de MetaDatos */
+    .meta-section {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-top: 40px;
+    }
+    .meta-text {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .meta-text:last-child {
+      margin-bottom: 0;
+    }
+    .meta-icon {
+      font-size: 20px;
+      color: #60a5fa;
+    }
+    .author-name {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Acciones / Botones */
+    .card-action {
+      background-color: rgba(15, 23, 42, 0.3) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+      padding: 32px 48px !important;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-custom {
+      border-radius: 8px;
+      text-transform: none;
+      font-weight: 600;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+      color: white !important;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+      transform: translateY(-2px);
+    }
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.1) !important;
+      color: #f87171 !important;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.2) !important;
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background-color: transparent !important;
+      color: #cbd5e1 !important;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      color: #ffffff !important;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <nav class="nav-animate">
+    <div class="nav-wrapper container">
+      <ul class="left hide-on-med-and-down">
+        <li>
+          <a href="/posts" class="btn waves-effect nav-btn" style="margin-top: 14px;">
+            <i class="material-icons left">arrow_back</i> Volver
+          </a>
+        </li>
+      </ul>
+      <a href="/posts" class="brand-logo center">SocialSpace</a>
+    </div>
+  </nav>
+
+  <div class="container" style="margin-bottom: 80px; position: relative; z-index: 10;">
+    <div class="row">
+      <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <div class="glass-card">
+          
+          <% if (post.imageUrl) { %>
+            <div class="card-image animate-item">
+              <img src="<%= post.imageUrl %>" alt="Imagen de la publicación">
+            </div>
+          <% } %>
+          
+          <div class="card-content">
+            <h1 class="card-title animate-item"><%= post.title %></h1>
+            
+            <div class="post-content animate-item">
+              <%= post.content %>
+            </div>
+            
+            <% if (post.hashtags && post.hashtags.length > 0) { %>
+              <div class="animate-item" style="margin-top: 24px;">
+                <% post.hashtags.forEach(hashtag => { %>
+                  <span class="chip chip-custom">#<%= hashtag %></span>
+                <% }); %>
+              </div>
+            <% } %>
+
+            <div class="meta-section animate-item">
+              <div class="meta-text">
+                <i class="material-icons meta-icon">account_circle</i>
+                <span>Escrito por <span class="author-name"><%= post.user ? post.user.name : 'Anónimo' %> <% if (post.user && post.user.lastName) { %><%= post.user.lastName %><% } %></span></span>
+              </div>
+              <div class="meta-text">
+                <i class="material-icons meta-icon">calendar_today</i>
+                <span>Publicado el <%= new Date(post.createdAt).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></span>
+              </div>
+              <% if (post.updatedAt && post.updatedAt !== post.createdAt) { %>
+                <div class="meta-text">
+                  <i class="material-icons meta-icon">edit_note</i>
+                  <span>Última actualización: <%= new Date(post.updatedAt).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></span>
+                </div>
+              <% } %>
+            </div>
+          </div>
+          
+          <div class="card-action animate-item">
+            <a href="/posts/<%= post._id %>/edit" class="btn-custom btn-primary">
+              <i class="material-icons left" style="margin-right: 8px;">edit</i> Editar
+            </a>
+            <a href="#" onclick="deletePost('<%= post._id %>')" class="btn-custom btn-danger">
+              <i class="material-icons left" style="margin-right: 8px;">delete_outline</i> Eliminar
+            </a>
+            <a href="/posts" class="btn-custom btn-outline right" style="margin-left: auto;">
+              <i class="material-icons left" style="margin-right: 8px;">grid_view</i> Catálogo
+            </a>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+  <script>
+    // ==========================================
+    // 1. CONFIGURACIÓN DEL FONDO 3D (THREE.JS)
+    // ==========================================
+    const initThreeJS = () => {
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      
+      // Cámara
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 5;
+
+      // Renderizador transparente
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(renderer.domElement);
+
+      // Crear sistema de partículas elegantes
+      const particlesGeometry = new THREE.BufferGeometry();
+      const particlesCount = 800; // Cantidad de puntos
+      
+      const posArray = new Float32Array(particlesCount * 3);
+      for(let i = 0; i < particlesCount * 3; i++) {
+        // Distribuir partículas en un espacio amplio
+        posArray[i] = (Math.random() - 0.5) * 15;
+      }
+      
+      particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      
+      // Material de las partículas (Azul corporativo suave)
+      const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.02,
+        color: 0x60a5fa,
+        transparent: true,
+        opacity: 0.6,
+        blending: THREE.AdditiveBlending
+      });
+      
+      const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+      scene.add(particlesMesh);
+
+      // Variables para interactividad con el ratón
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetX = 0;
+      let targetY = 0;
+      const windowHalfX = window.innerWidth / 2;
+      const windowHalfY = window.innerHeight / 2;
+
+      document.addEventListener('mousemove', (event) => {
+        mouseX = (event.clientX - windowHalfX);
+        mouseY = (event.clientY - windowHalfY);
+      });
+
+      // Animación del renderizado
+      const clock = new THREE.Clock();
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        const elapsedTime = clock.getElapsedTime();
+
+        targetX = mouseX * 0.001;
+        targetY = mouseY * 0.001;
+
+        // Rotación continua y suave
+        particlesMesh.rotation.y += 0.001;
+        particlesMesh.rotation.x += 0.0005;
+
+        // Efecto parallax sutil con el ratón
+        particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+        particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+
+        renderer.render(scene, camera);
+      };
+
+      animate();
+
+      // Ajuste responsivo al redimensionar ventana
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    };
+
+    // ==========================================
+    // 2. CONFIGURACIÓN DE ANIMACIONES (ANIME.JS)
+    // ==========================================
+    const initAnimeJS = () => {
+      // Crear una línea de tiempo (timeline) para animar en secuencia
+      const tl = anime.timeline({
+        easing: 'easeOutExpo'
+      });
+
+      // Animar el Navbar bajando
+      tl.add({
+        targets: '.nav-animate',
+        translateY: [-50, 0],
+        opacity: [0, 1],
+        duration: 1000
+      })
+      // Animar la tarjeta principal subiendo
+      .add({
+        targets: '.glass-card',
+        translateY: [60, 0],
+        opacity: [0, 1],
+        duration: 1200
+      }, '-=600') // Comienza un poco antes de que termine el navbar
+      // Animar los elementos internos en cascada (stagger)
+      .add({
+        targets: '.animate-item',
+        translateY: [20, 0],
+        opacity: [0, 1],
+        duration: 800,
+        delay: anime.stagger(150) // 150ms de diferencia entre cada elemento
+      }, '-=800');
+    };
+
+    // Inicializar todo al cargar el DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      initThreeJS();
+      initAnimeJS();
+    });
+
+    // ==========================================
+    // 3. LÓGICA DE LA APLICACIÓN (MANTENIDA)
+    // ==========================================
+    function deletePost(postId) {
+      if (confirm('¿Estás seguro de eliminar esta publicación? Esta acción es irreversible.')) {
+        fetch(`/posts/${postId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.message) {
+            // Pequeña animación de salida antes de redirigir
+            anime({
+              targets: '.glass-card',
+              scale: [1, 0.95],
+              opacity: [1, 0],
+              duration: 400,
+              easing: 'easeInOutQuad',
+              complete: () => window.location.href = '/posts'
+            });
+          } else {
+            alert('Error: ' + data.error);
+          }
+        })
+        .catch(error => {
+          alert('Error de conexión.');
+        });
+      }
+    }
+  </script>
+</body>
+</html>
